@@ -1,0 +1,99 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>ValheimClientLogger</AssemblyName>
+    <Product>Valheim Client Logger</Product>
+    <Version>1.0.0</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <RestoreAdditionalProjectSources>
+      https://api.nuget.org/v3/index.json;
+      https://nuget.bepinex.dev/v3/index.json
+    </RestoreAdditionalProjectSources>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- BepInEx -->
+    <PackageReference Include="BepInEx.Analyzers" Version="1.*" PrivateAssets="all" />
+    <PackageReference Include="BepInEx.Core" Version="5.*" />
+    <PackageReference Include="BepInEx.PluginInfoProps" Version="2.*" />
+
+    <!-- Harmony -->
+    <PackageReference Include="HarmonyX" Version="2.10.1" />
+  </ItemGroup>
+
+  <!-- Detecta automaticamente o caminho do Valheim -->
+  <PropertyGroup>
+    <!-- Tenta usar variável de ambiente primeiro -->
+    <ValheimPath Condition="'$(VALHEIM_INSTALL)' != ''">$(VALHEIM_INSTALL)</ValheimPath>
+
+    <!-- Se não definido, tenta caminhos comuns do Steam no Windows -->
+    <ValheimPath Condition="'$(ValheimPath)' == '' AND Exists('C:\Program Files (x86)\Steam\steamapps\common\Valheim')">C:\Program Files (x86)\Steam\steamapps\common\Valheim</ValheimPath>
+    <ValheimPath Condition="'$(ValheimPath)' == '' AND Exists('D:\SteamLibrary\steamapps\common\Valheim')">D:\SteamLibrary\steamapps\common\Valheim</ValheimPath>
+    <ValheimPath Condition="'$(ValheimPath)' == '' AND Exists('E:\SteamLibrary\steamapps\common\Valheim')">E:\SteamLibrary\steamapps\common\Valheim</ValheimPath>
+    <ValheimPath Condition="'$(ValheimPath)' == '' AND Exists('C:\Games\Valheim')">C:\Games\Valheim</ValheimPath>
+
+    <!-- Caminho para a pasta lib/ local (caso o usuário copie as DLLs para lá) -->
+    <ValheimPath Condition="'$(ValheimPath)' == '' AND Exists('$(MSBuildProjectDirectory)\lib')">$(MSBuildProjectDirectory)\lib</ValheimPath>
+  </PropertyGroup>
+
+  <!-- Referências às DLLs do Valheim -->
+  <ItemGroup Condition="'$(ValheimPath)' != ''">
+    <Reference Include="assembly_valheim">
+      <HintPath>$(ValheimPath)\valheim_Data\Managed\assembly_valheim.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="assembly_utils">
+      <HintPath>$(ValheimPath)\valheim_Data\Managed\assembly_utils.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine">
+      <HintPath>$(ValheimPath)\valheim_Data\Managed\UnityEngine.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(ValheimPath)\valheim_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UI">
+      <HintPath>$(ValheimPath)\valheim_Data\Managed\UnityEngine.UI.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.IMGUIModule">
+      <HintPath>$(ValheimPath)\valheim_Data\Managed\UnityEngine.IMGUIModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Referências alternativas para a pasta lib/ (caso o usuário copie as DLLs) -->
+  <ItemGroup Condition="'$(ValheimPath)' == '' AND Exists('$(MSBuildProjectDirectory)\lib\assembly_valheim.dll')">
+    <Reference Include="assembly_valheim">
+      <HintPath>$(MSBuildProjectDirectory)\lib\assembly_valheim.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="assembly_utils">
+      <HintPath>$(MSBuildProjectDirectory)\lib\assembly_utils.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine">
+      <HintPath>$(MSBuildProjectDirectory)\lib\UnityEngine.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(MSBuildProjectDirectory)\lib\UnityEngine.CoreModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UI">
+      <HintPath>$(MSBuildProjectDirectory)\lib\UnityEngine.UI.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Aviso se não encontrar as DLLs -->
+  <Target Name="CheckValheimDlls" BeforeTargets="BeforeBuild">
+    <Warning Condition="'$(ValheimPath)' == '' AND !Exists('$(MSBuildProjectDirectory)\lib\assembly_valheim.dll')"
+             Text="ATENÇÃO: DLLs do Valheim não encontradas! Configure VALHEIM_INSTALL ou copie as DLLs para a pasta 'lib/'. Veja SETUP.md para instruções." />
+  </Target>
+
+</Project>
